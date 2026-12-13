@@ -1,0 +1,125 @@
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ivory">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="100dp"
+            android:gravity="center"
+            android:background="@color/navy"
+            android:text="☪ Salah Tracker"
+            android:textColor="@color/gold"
+            android:textSize="27sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Track Your Daily Prayers"
+            android:textColor="@color/navy"
+            android:textSize="21sp"
+            android:textStyle="bold"
+            android:layout_marginTop="25dp"/>
+
+        <TextView
+            android:id="@+id/tvSalahDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Today's Prayer Record"
+            android:textColor="@color/dark_text"
+            android:textSize="15sp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="20dp"/>
+
+        <CheckBox
+            android:id="@+id/cbFajr"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:text="Fajr Prayer"
+            android:textColor="@color/navy"
+            android:textSize="18sp"
+            android:buttonTint="@color/gold"
+            android:padding="10dp"
+            android:background="@color/white"/>
+
+        <CheckBox
+            android:id="@+id/cbDhuhr"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:text="Dhuhr Prayer"
+            android:textColor="@color/navy"
+            android:textSize="18sp"
+            android:buttonTint="@color/gold"
+            android:padding="10dp"
+            android:layout_marginTop="10dp"
+            android:background="@color/white"/>
+
+        <CheckBox
+            android:id="@+id/cbAsr"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:text="Asr Prayer"
+            android:textColor="@color/navy"
+            android:textSize="18sp"
+            android:buttonTint="@color/gold"
+            android:padding="10dp"
+            android:layout_marginTop="10dp"
+            android:background="@color/white"/>
+
+        <CheckBox
+            android:id="@+id/cbMaghrib"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:text="Maghrib Prayer"
+            android:textColor="@color/navy"
+            android:textSize="18sp"
+            android:buttonTint="@color/gold"
+            android:padding="10dp"
+            android:layout_marginTop="10dp"
+            android:background="@color/white"/>
+
+        <CheckBox
+            android:id="@+id/cbIsha"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:text="Isha Prayer"
+            android:textColor="@color/navy"
+            android:textSize="18sp"
+            android:buttonTint="@color/gold"
+            android:padding="10dp"
+            android:layout_marginTop="10dp"
+            android:background="@color/white"/>
+
+        <TextView
+            android:id="@+id/tvSalahProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="0 out of 5 prayers completed"
+            android:textColor="@color/navy"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="20dp"
+            android:layout_marginTop="20dp"
+            android:background="@color/white"/>
+
+        <ProgressBar
+            android:id="@+id/salahProgressBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="14dp"
+            android:max="5"
+            android:progress="0"
+            android:progressTint="@color/gold"
+            android:layout_marginTop="15dp"/>
+
+    </LinearLayout>
+</ScrollView>
