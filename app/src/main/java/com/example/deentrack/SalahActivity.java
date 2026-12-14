@@ -1,7 +1,6 @@
 
 package com.example.deentrack;
 
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.CheckBox;
 import android.widget.ProgressBar;
@@ -9,19 +8,27 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
 public class SalahActivity extends AppCompatActivity {
 
-    private CheckBox cbFajr, cbDhuhr, cbAsr, cbMaghrib, cbIsha;
-    private TextView tvSalahProgress;
-    private ProgressBar salahProgressBar;
+    CheckBox cbFajr, cbDhuhr, cbAsr, cbMaghrib, cbIsha;
+    TextView tvSalahProgress, tvSalahDate;
+    ProgressBar salahProgressBar;
 
-    private SharedPreferences preferences;
+    android.content.SharedPreferences preferences;
 
-    private CheckBox[] prayerBoxes;
+    CheckBox[] prayerBoxes;
+    String[] prayerNames = {
+            "Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"
+    };
+
+    String today;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,15 +42,8 @@ public class SalahActivity extends AppCompatActivity {
         cbIsha = findViewById(R.id.cbIsha);
 
         tvSalahProgress = findViewById(R.id.tvSalahProgress);
+        tvSalahDate = findViewById(R.id.tvSalahDate);
         salahProgressBar = findViewById(R.id.salahProgressBar);
-
-        TextView tvSalahDate = findViewById(R.id.tvSalahDate);
-
-        String today = new SimpleDateFormat(
-                "yyyy-MM-dd", Locale.getDefault()
-        ).format(new Date());
-
-        tvSalahDate.setText("Prayer Record: " + today);
 
         preferences = getSharedPreferences(
                 "DeenTrackSalah", MODE_PRIVATE
@@ -53,25 +53,27 @@ public class SalahActivity extends AppCompatActivity {
                 cbFajr, cbDhuhr, cbAsr, cbMaghrib, cbIsha
         };
 
-        String savedDate = preferences.getString("date", "");
+        today = new SimpleDateFormat(
+                "yyyy-MM-dd", Locale.getDefault()
+        ).format(new Date());
 
-        if (!today.equals(savedDate)) {
-            preferences.edit().clear().putString("date", today).apply();
-        }
+        tvSalahDate.setText(new SimpleDateFormat(
+                "EEEE, dd MMMM yyyy", Locale.getDefault()
+        ).format(new Date()));
 
-        loadPrayerStatus();
+        prepareToday();
+        loadToday();
 
         for (int i = 0; i < prayerBoxes.length; i++) {
-
             final int index = i;
 
             prayerBoxes[i].setOnCheckedChangeListener(
                     (buttonView, isChecked) -> {
-
                         preferences.edit()
                                 .putBoolean("prayer_" + index, isChecked)
                                 .apply();
 
+                        saveTodayHistory();
                         updateProgress();
                     }
             );
@@ -80,15 +82,95 @@ public class SalahActivity extends AppCompatActivity {
         updateProgress();
     }
 
-    private void loadPrayerStatus() {
+    private void prepareToday() {
 
+        String savedDate = preferences.getString("date", "");
+
+        if (!savedDate.isEmpty() && !savedDate.equals(today)) {
+            // Save previous day's record before resetting.
+            saveHistoryForDate(savedDate);
+        }
+
+        if (!savedDate.equals(today)) {
+            preferences.edit()
+                    .putString("date", today)
+                    .putBoolean("prayer_0", false)
+                    .putBoolean("prayer_1", false)
+                    .putBoolean("prayer_2", false)
+                    .putBoolean("prayer_3", false)
+                    .putBoolean("prayer_4", false)
+                    .apply();
+        }
+    }
+
+    private void loadToday() {
         for (int i = 0; i < prayerBoxes.length; i++) {
-
-            boolean isChecked = preferences.getBoolean(
+            boolean completed = preferences.getBoolean(
                     "prayer_" + i, false
             );
+            prayerBoxes[i].setChecked(completed);
+        }
+    }
 
-            prayerBoxes[i].setChecked(isChecked);
+    private void saveTodayHistory() {
+        saveHistoryForDate(today);
+    }
+
+    private void saveHistoryForDate(String date) {
+
+        try {
+            JSONArray history = new JSONArray();
+
+            String oldHistory = preferences.getString(
+                    "salah_history", "[]"
+            );
+
+            JSONArray existing = new JSONArray(oldHistory);
+
+            // Keep existing records except the date being updated.
+            for (int i = 0; i < existing.length(); i++) {
+                JSONObject item = existing.getJSONObject(i);
+
+                if (!item.getString("date").equals(date)) {
+                    history.put(item);
+                }
+            }
+
+            JSONObject record = new JSONObject();
+            record.put("date", date);
+
+            int completed = 0;
+
+            for (int i = 0; i < 5; i++) {
+
+                boolean status;
+
+                if (date.equals(today)) {
+                    status = preferences.getBoolean(
+                            "prayer_" + i, false
+                    );
+                } else {
+                    status = preferences.getBoolean(
+                            "prayer_" + i, false
+                    );
+                }
+
+                record.put("prayer_" + i, status);
+
+                if (status) {
+                    completed++;
+                }
+            }
+
+            record.put("completed", completed);
+            history.put(record);
+
+            preferences.edit()
+                    .putString("salah_history", history.toString())
+                    .apply();
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
@@ -96,16 +178,19 @@ public class SalahActivity extends AppCompatActivity {
 
         int completed = 0;
 
-        for (CheckBox prayer : prayerBoxes) {
-            if (prayer.isChecked()) {
+        for (CheckBox box : prayerBoxes) {
+            if (box.isChecked()) {
                 completed++;
             }
         }
 
-        salahProgressBar.setProgress(completed);
+        int percentage = (completed * 100) / 5;
+
+        salahProgressBar.setProgress(percentage);
 
         tvSalahProgress.setText(
-                completed + " out of 5 prayers completed"
+                completed + " out of 5 prayers completed (" +
+                        percentage + "%)"
         );
     }
 }
