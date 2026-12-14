@@ -23,43 +23,44 @@ public class HomeActivity extends AppCompatActivity {
         LinearLayout cardQuiz = findViewById(R.id.cardQuiz);
         LinearLayout cardChallenge = findViewById(R.id.cardChallenge);
         LinearLayout cardReminder = findViewById(R.id.cardReminder);
+        LinearLayout cardCompleteQuran = findViewById(R.id.cardCompleteQuran);
+        LinearLayout cardQibla = findViewById(R.id.cardQibla);
+        LinearLayout cardCalendar = findViewById(R.id.cardCalendar);
 
         cardSalah.setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, SalahActivity.class)));
+                startActivity(new Intent(this, SalahActivity.class)));
 
         cardPrayerTimes.setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, PrayerTimesActivity.class)));
+                startActivity(new Intent(this, PrayerTimesActivity.class)));
 
         cardQuran.setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, QuranActivity.class)));
+                startActivity(new Intent(this, QuranActivity.class)));
 
         cardAzkar.setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, AzkarActivity.class)));
+                startActivity(new Intent(this, AzkarActivity.class)));
 
         cardProgress.setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, ProgressActivity.class)));
+                startActivity(new Intent(this, ProgressActivity.class)));
 
         cardGoodDeeds.setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, GoodDeedsActivity.class)));
+                startActivity(new Intent(this, GoodDeedsActivity.class)));
 
         cardQuiz.setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, QuizActivity.class)));
+                startActivity(new Intent(this, QuizActivity.class)));
 
         cardChallenge.setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, ChallengeActivity.class)));
+                startActivity(new Intent(this, ChallengeActivity.class)));
 
         cardReminder.setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, ReminderActivity.class)));
-        LinearLayout cardCompleteQuran = findViewById(R.id.cardCompleteQuran);
+                startActivity(new Intent(this, ReminderActivity.class)));
 
         cardCompleteQuran.setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, CompleteQuranActivity.class)));
-        LinearLayout cardQibla = findViewById(R.id.cardQibla);
+                startActivity(new Intent(this, CompleteQuranActivity.class)));
 
         cardQibla.setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, QiblaActivity.class)));
+                startActivity(new Intent(this, QiblaActivity.class)));
+
+        cardCalendar.setOnClickListener(v ->
+                startActivity(new Intent(this, IslamicCalendarActivity.class)));
     }
-
-
-
 }
