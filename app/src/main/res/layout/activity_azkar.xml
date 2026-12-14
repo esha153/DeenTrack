@@ -1,7 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ivory"
+    android:background="#FAF7EF"
     android:fillViewport="true">
 
     <LinearLayout
@@ -13,123 +14,199 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/navy"
-            android:gravity="center"
-            android:padding="22dp"
             android:text="Azkar &amp; Duas"
-            android:textColor="@color/gold"
-            android:textSize="26sp"
-            android:textStyle="bold" />
+            android:textColor="#0F1E37"
+            android:textSize="27sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="12dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:text="Remember Allah in every moment"
+            android:textColor="#C49E55"
+            android:textSize="14sp"
+            android:gravity="center"
+            android:paddingBottom="20dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:text="Daily Remembrance"
-            android:textColor="@color/navy"
-            android:textSize="21sp"
-            android:textStyle="bold" />
+            android:textColor="#0F1E37"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:paddingBottom="12dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@color/white"
-            android:padding="16dp"
             android:text="سُبْحَانَ اللَّهِ"
-            android:textColor="@color/dark_text"
+            android:textColor="#0F1E37"
             android:textSize="25sp"
-            android:gravity="center" />
+            android:gravity="center"
+            android:textDirection="rtl"
+            android:padding="10dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
             android:text="SubhanAllah"
-            android:textColor="@color/navy"
-            android:textSize="17sp"
-            android:textStyle="bold" />
+            android:textColor="#C49E55"
+            android:textSize="15sp"
+            android:gravity="center"
+            android:paddingBottom="12dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:background="@color/white"
-            android:padding="16dp"
             android:text="الْحَمْدُ لِلَّهِ"
-            android:textColor="@color/dark_text"
+            android:textColor="#0F1E37"
             android:textSize="25sp"
-            android:gravity="center" />
+            android:gravity="center"
+            android:textDirection="rtl"
+            android:padding="10dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
             android:text="Alhamdulillah"
-            android:textColor="@color/navy"
-            android:textSize="17sp"
-            android:textStyle="bold" />
+            android:textColor="#C49E55"
+            android:textSize="15sp"
+            android:gravity="center"
+            android:paddingBottom="12dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:background="@color/white"
-            android:padding="16dp"
             android:text="اللَّهُ أَكْبَرُ"
-            android:textColor="@color/dark_text"
+            android:textColor="#0F1E37"
             android:textSize="25sp"
-            android:gravity="center" />
+            android:gravity="center"
+            android:textDirection="rtl"
+            android:padding="10dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
             android:text="Allahu Akbar"
-            android:textColor="@color/navy"
-            android:textSize="17sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="Tasbeeh Counter"
-            android:textColor="@color/navy"
-            android:textSize="21sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvCount"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:textColor="#C49E55"
+            android:textSize="15sp"
             android:gravity="center"
-            android:text="0"
-            android:textColor="@color/gold"
-            android:textSize="48sp"
-            android:textStyle="bold" />
+            android:paddingBottom="22dp" />
 
-        <Button
-            android:id="@+id/btnCount"
+        <!-- Tasbeeh Counter -->
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="#0F1E37"
+            android:padding="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tasbeeh Counter"
+                android:textColor="#E2C17D"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#FFFFFF"
+                android:textSize="42sp"
+                android:textStyle="bold"
+                android:padding="15dp" />
+
+            <Button
+                android:id="@+id/btnCount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Count +1"
+                android:textColor="#0F1E37"
+                android:backgroundTint="#C49E55" />
+
+            <Button
+                android:id="@+id/btnReset"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Reset Counter"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#34445F"
+                android:layout_marginTop="8dp" />
+
+        </LinearLayout>
+
+        <!-- Smart Dua Search -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Smart Dua Search"
+            android:textColor="#0F1E37"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:layout_marginTop="28dp"
+            android:paddingBottom="6dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Find duas by name, Arabic, pronunciation or meaning."
+            android:textColor="#665D55"
+            android:textSize="13sp"
+            android:paddingBottom="12dp" />
+
+        <EditText
+            android:id="@+id/etSearchDua"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Search a dua..."
+            android:singleLine="true"
+            android:inputType="text"
+            android:padding="14dp"
+            android:textColor="#0F1E37"
+            android:textColorHint="#887F75"
+            android:backgroundTint="#C49E55" />
+
+        <Spinner
+            android:id="@+id/spinnerDuaCategory"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
             android:layout_marginTop="12dp"
-            android:backgroundTint="@color/navy"
-            android:text="Count +1"
-            android:textColor="@color/white" />
+            android:backgroundTint="#C49E55" />
 
-        <Button
-            android:id="@+id/btnReset"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:backgroundTint="@color/gold"
-            android:text="Reset Counter"
-            android:textColor="@color/navy" />
+            android:text="Available Duas"
+            android:textColor="#0F1E37"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:paddingTop="20dp"
+            android:paddingBottom="12dp" />
+
+        <LinearLayout
+            android:id="@+id/llDuaResults"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="DeenTrack • Your Daily Islamic Companion"
+            android:textColor="#C49E55"
+            android:textSize="12sp"
+            android:gravity="center"
+            android:padding="20dp" />
 
     </LinearLayout>
+
 </ScrollView>
