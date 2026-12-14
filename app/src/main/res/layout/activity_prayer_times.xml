@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F8F6F0"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="DEENTRACK"
+            android:textColor="#B18A3B"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:letterSpacing="0.15" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Prayer Times"
+            android:textColor="#14243A"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:id="@+id/tvPrayerDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Today's Prayer Schedule"
+            android:textColor="#716B62"
+            android:textSize="14sp"
+            android:gravity="center"
+            android:layout_marginTop="5dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="22dp">
+
+            <EditText
+                android:id="@+id/etCity"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:hint="Enter city"
+                android:text="Islamabad"
+                android:singleLine="true"
+                android:paddingHorizontal="14dp"
+                android:textColor="#14243A"
+                android:textColorHint="#817B72"
+                android:backgroundTint="#B18A3B"
+                android:inputType="textCapWords" />
+
+            <Button
+                android:id="@+id/btnRefreshPrayer"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:text="Refresh"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#14243A"
+                android:layout_marginStart="8dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="22dp"
+            android:background="#14243A"
+            android:layout_marginTop="22dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="NEXT PRAYER"
+                android:textColor="#D8B86A"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:gravity="center" />
+
+            <TextView
+                android:id="@+id/tvNextPrayer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Loading..."
+                android:textColor="#FFFFFF"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:layout_marginTop="10dp" />
+
+            <TextView
+                android:id="@+id/tvCountdown"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="--:--:--"
+                android:textColor="#D8B86A"
+                android:textSize="25sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Time remaining"
+                android:textColor="#D9DCE2"
+                android:textSize="12sp"
+                android:gravity="center"
+                android:layout_marginTop="4dp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Today's Schedule"
+            android:textColor="#14243A"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginTop="25dp"
+            android:layout_marginBottom="12dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#FFFFFF"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvFajr"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Fajr                         --:--"
+                android:textColor="#14243A"
+                android:textSize="16sp"
+                android:paddingVertical="14dp" />
+
+            <TextView
+                android:id="@+id/tvSunrise"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Sunrise                    --:--"
+                android:textColor="#14243A"
+                android:textSize="16sp"
+                android:paddingVertical="14dp" />
+
+            <TextView
+                android:id="@+id/tvDhuhr"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Dhuhr                       --:--"
+                android:textColor="#14243A"
+                android:textSize="16sp"
+                android:paddingVertical="14dp" />
+
+            <TextView
+                android:id="@+id/tvAsr"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Asr                            --:--"
+                android:textColor="#14243A"
+                android:textSize="16sp"
+                android:paddingVertical="14dp" />
+
+            <TextView
+                android:id="@+id/tvMaghrib"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Maghrib                    --:--"
+                android:textColor="#14243A"
+                android:textSize="16sp"
+                android:paddingVertical="14dp" />
+
+            <TextView
+                android:id="@+id/tvIsha"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Isha                           --:--"
+                android:textColor="#14243A"
+                android:textSize="16sp"
+                android:paddingVertical="14dp" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvPrayerMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Prayer timings are calculated for your selected city."
+            android:textColor="#716B62"
+            android:textSize="12sp"
+            android:gravity="center"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="16dp" />
+
+    </LinearLayout>
+</ScrollView>

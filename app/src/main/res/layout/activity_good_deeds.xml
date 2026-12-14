@@ -1,0 +1,83 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ivory"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Good Deeds Journal"
+            android:textColor="@color/navy"
+            android:textSize="26sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Record your daily acts of kindness and goodness."
+            android:textColor="@color/dark_text"
+            android:textSize="14sp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="25dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Today's Good Deed"
+            android:textColor="@color/navy"
+            android:textStyle="bold"
+            android:textSize="17sp"/>
+
+        <EditText
+            android:id="@+id/etGoodDeed"
+            android:layout_width="match_parent"
+            android:layout_height="130dp"
+            android:gravity="top"
+            android:hint="Write about a good deed you performed today..."
+            android:padding="15dp"
+            android:background="@drawable/bg_card"
+            android:textColor="@color/dark_text"
+            android:textColorHint="#8A8290"
+            android:textSize="15sp"
+            android:layout_marginTop="12dp"/>
+
+        <Button
+            android:id="@+id/btnSaveDeed"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:text="Save Good Deed"
+            android:textColor="@color/white"
+            android:textStyle="bold"
+            android:backgroundTint="@color/navy"
+            android:layout_marginTop="18dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Your Deed History"
+            android:textColor="@color/navy"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginTop="30dp"
+            android:layout_marginBottom="12dp"/>
+
+        <TextView
+            android:id="@+id/tvDeedHistory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Your saved good deeds will appear here."
+            android:textColor="@color/dark_text"
+            android:textSize="14sp"
+            android:padding="15dp"
+            android:background="@drawable/bg_card"/>
+
+    </LinearLayout>
+
+</ScrollView>

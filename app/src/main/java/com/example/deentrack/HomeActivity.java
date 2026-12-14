@@ -4,7 +4,6 @@ package com.example.deentrack;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.LinearLayout;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -16,34 +15,51 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home);
 
         LinearLayout cardSalah = findViewById(R.id.cardSalah);
+        LinearLayout cardPrayerTimes = findViewById(R.id.cardPrayerTimes);
         LinearLayout cardQuran = findViewById(R.id.cardQuran);
         LinearLayout cardAzkar = findViewById(R.id.cardAzkar);
         LinearLayout cardProgress = findViewById(R.id.cardProgress);
+        LinearLayout cardGoodDeeds = findViewById(R.id.cardGoodDeeds);
+        LinearLayout cardQuiz = findViewById(R.id.cardQuiz);
+        LinearLayout cardChallenge = findViewById(R.id.cardChallenge);
+        LinearLayout cardReminder = findViewById(R.id.cardReminder);
 
-        // Open Salah Tracker
-        cardSalah.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    HomeActivity.this,
-                    SalahActivity.class
-            );
-            startActivity(intent);
-        });
+        cardSalah.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, SalahActivity.class)));
 
-        // Temporary messages for remaining features
+        cardPrayerTimes.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, PrayerTimesActivity.class)));
+
         cardQuran.setOnClickListener(v ->
-                showMessage("Quran Tracker coming next!")
-        );
+                startActivity(new Intent(HomeActivity.this, QuranActivity.class)));
 
         cardAzkar.setOnClickListener(v ->
-                showMessage("Azkar & Duas coming next!")
-        );
+                startActivity(new Intent(HomeActivity.this, AzkarActivity.class)));
 
         cardProgress.setOnClickListener(v ->
-                showMessage("My Progress coming next!")
-        );
+                startActivity(new Intent(HomeActivity.this, ProgressActivity.class)));
+
+        cardGoodDeeds.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, GoodDeedsActivity.class)));
+
+        cardQuiz.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, QuizActivity.class)));
+
+        cardChallenge.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, ChallengeActivity.class)));
+
+        cardReminder.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, ReminderActivity.class)));
+        LinearLayout cardCompleteQuran = findViewById(R.id.cardCompleteQuran);
+
+        cardCompleteQuran.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, CompleteQuranActivity.class)));
+        LinearLayout cardQibla = findViewById(R.id.cardQibla);
+
+        cardQibla.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, QiblaActivity.class)));
     }
 
-    private void showMessage(String message) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
-    }
+
+
 }

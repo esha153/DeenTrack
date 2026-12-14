@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ivory"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="22dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Daily Deen Reminders"
+            android:textColor="@color/navy"
+            android:textSize="27sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginTop="35dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Build a beautiful habit of remembering Allah every day."
+            android:textColor="@color/dark_text"
+            android:textSize="15sp"
+            android:gravity="center"
+            android:layout_marginTop="12dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="25dp"
+            android:background="@drawable/bg_card"
+            android:layout_marginTop="35dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="REMINDER STATUS"
+                android:textColor="@color/navy"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:gravity="center"/>
+
+            <TextView
+                android:id="@+id/tvReminderStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="● INACTIVE"
+                android:textColor="@color/gold"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:layout_marginTop="12dp"/>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/gold"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="20dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Your Reminder Time"
+                android:textColor="@color/navy"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:gravity="center"/>
+
+            <TextView
+                android:id="@+id/tvReminderTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="08:00 PM"
+                android:textColor="@color/gold"
+                android:textSize="36sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:layout_marginTop="18dp"/>
+
+            <Button
+                android:id="@+id/btnChooseTime"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:text="Choose Reminder Time"
+                android:textColor="@color/white"
+                android:backgroundTint="@color/navy"
+                android:layout_marginTop="25dp"/>
+
+            <Button
+                android:id="@+id/btnSetReminder"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:text="Activate Daily Reminder"
+                android:textColor="@color/white"
+                android:backgroundTint="@color/navy"
+                android:layout_marginTop="12dp"/>
+
+            <Button
+                android:id="@+id/btnCancelReminder"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:text="Cancel Reminder"
+                android:textColor="@color/navy"
+                android:backgroundTint="@color/ivory"
+                android:layout_marginTop="12dp"/>
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="A gentle reminder to pray, read Quran and keep your heart connected with Allah."
+            android:textColor="@color/dark_text"
+            android:textSize="14sp"
+            android:gravity="center"
+            android:padding="16dp"
+            android:layout_marginTop="20dp"/>
+
+    </LinearLayout>
+</ScrollView>

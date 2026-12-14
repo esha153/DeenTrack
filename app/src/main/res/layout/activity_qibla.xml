@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:background="#F8F6F0"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="DEENTRACK"
+        android:textColor="#B18A3B"
+        android:textStyle="bold"
+        android:textSize="13sp"
+        android:gravity="center" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Qibla Compass"
+        android:textColor="#14243A"
+        android:textSize="27sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginTop="8dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Find the direction of the Holy Kaaba"
+        android:textColor="#80745F"
+        android:textSize="13sp"
+        android:gravity="center"
+        android:layout_marginTop="5dp" />
+
+    <FrameLayout
+        android:id="@+id/compassContainer"
+        android:layout_width="match_parent"
+        android:layout_height="310dp"
+        android:layout_marginTop="22dp" />
+
+    <TextView
+        android:id="@+id/tvQiblaBearing"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Qibla Bearing: --°"
+        android:textColor="#14243A"
+        android:textSize="19sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginTop="10dp" />
+
+    <TextView
+        android:id="@+id/tvQiblaStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Allow location access to find Qibla."
+        android:textColor="#80745F"
+        android:textSize="13sp"
+        android:gravity="center"
+        android:padding="12dp" />
+
+    <Button
+        android:id="@+id/btnQiblaLocation"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:text="Update Location"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:backgroundTint="#14243A"
+        android:layout_marginTop="8dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Keep your phone flat and away from magnetic objects."
+        android:textColor="#80745F"
+        android:textSize="11sp"
+        android:gravity="center"
+        android:padding="12dp" />
+
+</LinearLayout>
