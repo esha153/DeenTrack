@@ -23,12 +23,14 @@ import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class CompleteQuranActivity extends AppCompatActivity {
 
@@ -96,6 +98,7 @@ public class CompleteQuranActivity extends AppCompatActivity {
         btnResumeDownload = findViewById(R.id.btnResumeDownload);
         btnDeleteAudio = findViewById(R.id.btnDeleteAudio);
 
+        // Existing audio folder. Do not change this folder.
         audioDirectory = new File(
                 getExternalFilesDir(Environment.DIRECTORY_MUSIC),
                 "DeenTrackQuran"
@@ -152,7 +155,9 @@ public class CompleteQuranActivity extends AppCompatActivity {
 
         btnResumeDownload.setOnClickListener(v -> {
             if (downloadThread != null && downloadThread.isAlive()) {
-                tvDownloadStatus.setText("Download is still stopping. Please wait.");
+                tvDownloadStatus.setText(
+                        "Download is still stopping. Please wait."
+                );
                 return;
             }
 
@@ -171,6 +176,8 @@ public class CompleteQuranActivity extends AppCompatActivity {
 
         updateSelectedAudioStatus();
     }
+
+    // JUZ AND SURAH LISTS
 
     private void setJuzList() {
         selections.clear();
@@ -228,6 +235,8 @@ public class CompleteQuranActivity extends AppCompatActivity {
         );
     }
 
+    // TAB DESIGN
+
     private void updateTabs() {
         if (juzMode) {
             btnJuz.setBackgroundTintList(
@@ -273,29 +282,97 @@ public class CompleteQuranActivity extends AppCompatActivity {
         updateSelectedAudioStatus();
     }
 
+    // COMPLETE OFFLINE QURAN SYSTEM
+
     private void loadQuran(int number) {
 
+        final boolean selectedJuzMode = juzMode;
+
         progressQuran.setVisibility(View.VISIBLE);
+        progressQuran.setIndeterminate(true);
         btnOpenQuran.setEnabled(false);
         llAyahs.removeAllViews();
 
-        tvQuranStatus.setText("Loading Quran...");
+        tvQuranStatus.setText("Preparing offline Quran...");
 
         new Thread(() -> {
 
             try {
-                String type = juzMode ? "juz" : "surah";
+                JSONObject arabicRoot = null;
+                JSONObject urduRoot = null;
+                // Separate internal folder for Quran text.
+                // Existing audio folder is not touched.
+                File folder = new File(
+                        getFilesDir(),
+                        "QuranTextOffline"
+                );
 
-                String arabicUrl =
-                        "https://api.alquran.cloud/v1/"
-                                + type + "/" + number + "/quran-uthmani";
+                if (!folder.exists() && !folder.mkdirs()) {
+                    throw new Exception("Could not create Quran storage.");
+                }
 
-                String urduUrl =
-                        "https://api.alquran.cloud/v1/"
-                                + type + "/" + number + "/ur.jalandhry";
+                File arabicFile = new File(folder, "arabic.json");
+                File urduFile = new File(folder, "urdu.json");
 
-                JSONObject arabicRoot = getJson(arabicUrl);
-                JSONObject urduRoot = getJson(urduUrl);
+                boolean useSavedData = false;
+
+                // Check previously saved Quran data.
+                if (arabicFile.exists() && urduFile.exists()) {
+
+                    try {
+                        arabicRoot = readOfflineJson(arabicFile);
+                        urduRoot = readOfflineJson(urduFile);
+
+                        useSavedData =
+                                arabicRoot.getJSONObject("data")
+                                        .getJSONArray("surahs").length() == 114
+                                        &&
+                                        urduRoot.getJSONObject("data")
+                                                .getJSONArray("surahs").length() == 114;
+
+                    } catch (Exception ignored) {
+                        useSavedData = false;
+                    }
+
+                } else {
+                    useSavedData = false;
+                }
+
+                // First-time download of complete Quran.
+                if (!useSavedData) {
+
+                    runOnUiThread(() ->
+                            tvQuranStatus.setText(
+                                    "Downloading complete Arabic Quran..."
+                            )
+                    );
+
+                    arabicRoot = getJson(
+                            "https://api.alquran.cloud/v1/quran/quran-uthmani"
+                    );
+
+                    runOnUiThread(() ->
+                            tvQuranStatus.setText(
+                                    "Downloading complete Urdu translation..."
+                            )
+                    );
+
+                    urduRoot = getJson(
+                            "https://api.alquran.cloud/v1/quran/ur.jalandhry"
+                    );
+
+                    if (arabicRoot.getJSONObject("data")
+                            .getJSONArray("surahs").length() != 114
+                            ||
+                            urduRoot.getJSONObject("data")
+                                    .getJSONArray("surahs").length() != 114) {
+
+                        throw new Exception("Incomplete Quran data.");
+                    }
+
+                    saveOfflineJson(arabicFile, arabicRoot);
+                    saveOfflineJson(urduFile, urduRoot);
+                }
 
                 JSONObject arabicData =
                         arabicRoot.getJSONObject("data");
@@ -303,35 +380,94 @@ public class CompleteQuranActivity extends AppCompatActivity {
                 JSONObject urduData =
                         urduRoot.getJSONObject("data");
 
-                JSONArray arabicAyahs =
-                        arabicData.getJSONArray("ayahs");
+                JSONArray arabicSurahs =
+                        arabicData.getJSONArray("surahs");
 
-                JSONArray urduAyahs =
-                        urduData.getJSONArray("ayahs");
+                JSONArray urduSurahs =
+                        urduData.getJSONArray("surahs");
 
-                if (arabicAyahs.length() != urduAyahs.length()) {
-                    throw new Exception("Quran data mismatch");
+                // Match Urdu translation with Arabic ayahs.
+                HashMap<Integer, String> urduMap = new HashMap<>();
+
+                for (int s = 0; s < urduSurahs.length(); s++) {
+
+                    JSONArray ayahs = urduSurahs.getJSONObject(s)
+                            .getJSONArray("ayahs");
+
+                    for (int a = 0; a < ayahs.length(); a++) {
+
+                        JSONObject ayah = ayahs.getJSONObject(a);
+
+                        urduMap.put(
+                                ayah.getInt("number"),
+                                ayah.getString("text")
+                        );
+                    }
+                }
+
+                ArrayList<JSONObject> selectedAyahs =
+                        new ArrayList<>();
+
+                if (selectedJuzMode) {
+
+                    for (int s = 0; s < arabicSurahs.length(); s++) {
+
+                        JSONArray ayahs = arabicSurahs.getJSONObject(s)
+                                .getJSONArray("ayahs");
+
+                        for (int a = 0; a < ayahs.length(); a++) {
+
+                            JSONObject ayah = ayahs.getJSONObject(a);
+
+                            if (ayah.getInt("juz") == number) {
+                                selectedAyahs.add(ayah);
+                            }
+                        }
+                    }
+
+                } else {
+
+                    if (number < 1 || number > 114) {
+                        throw new Exception("Invalid Surah number.");
+                    }
+
+                    JSONArray ayahs = arabicSurahs
+                            .getJSONObject(number - 1)
+                            .getJSONArray("ayahs");
+
+                    for (int a = 0; a < ayahs.length(); a++) {
+                        selectedAyahs.add(ayahs.getJSONObject(a));
+                    }
+                }
+
+                if (selectedAyahs.isEmpty()) {
+                    throw new Exception("No Quran ayahs found.");
                 }
 
                 runOnUiThread(() -> {
 
                     try {
-                        for (int i = 0; i < arabicAyahs.length(); i++) {
+                        llAyahs.removeAllViews();
 
-                            JSONObject arabic =
-                                    arabicAyahs.getJSONObject(i);
+                        for (JSONObject arabic : selectedAyahs) {
 
-                            JSONObject urdu =
-                                    urduAyahs.getJSONObject(i);
+                            int globalNumber =
+                                    arabic.getInt("number");
+
+                            int ayahNumber =
+                                    arabic.getInt("numberInSurah");
 
                             String arabicText =
                                     arabic.getString("text");
 
                             String urduText =
-                                    urdu.getString("text");
+                                    urduMap.get(globalNumber);
 
-                            int ayahNumber =
-                                    arabic.getInt("numberInSurah");
+                            if (urduText == null) {
+                                throw new Exception(
+                                        "Urdu translation missing."
+                                );
+                            }
 
                             addAyahCard(
                                     ayahNumber,
@@ -340,21 +476,29 @@ public class CompleteQuranActivity extends AppCompatActivity {
                             );
                         }
 
-                        String title = juzMode
-                                ? "Para " + number
-                                : arabicData.getJSONObject("surah")
-                                .getString("englishName");
+                        String title;
+
+                        if (selectedJuzMode) {
+                            title = "Para " + number;
+                        } else {
+                            title = arabicSurahs
+                                    .getJSONObject(number - 1)
+                                    .getString("englishName");
+                        }
 
                         tvQuranStatus.setText(
-                                title + " • " + arabicAyahs.length() + " Ayahs"
+                                title + " • " + selectedAyahs.size()
+                                        + " Ayahs • Offline Ready"
                         );
 
                     } catch (Exception e) {
+
                         tvQuranStatus.setText(
                                 "Unable to display Quran data."
                         );
                     }
 
+                    progressQuran.setIndeterminate(false);
                     progressQuran.setVisibility(View.GONE);
                     btnOpenQuran.setEnabled(true);
                 });
@@ -362,17 +506,65 @@ public class CompleteQuranActivity extends AppCompatActivity {
             } catch (Exception e) {
 
                 runOnUiThread(() -> {
+
+                    progressQuran.setIndeterminate(false);
                     progressQuran.setVisibility(View.GONE);
                     btnOpenQuran.setEnabled(true);
 
                     tvQuranStatus.setText(
-                            "Could not load Quran. Check internet and try again."
+                            "Could not prepare Quran. Connect internet and retry."
                     );
                 });
             }
 
         }).start();
     }
+
+    // READ SAVED QURAN JSON
+
+    private JSONObject readOfflineJson(File file) throws Exception {
+
+        StringBuilder result = new StringBuilder();
+
+        try (
+                FileInputStream input = new FileInputStream(file);
+
+                BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(input, "UTF-8")
+                )
+        ) {
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                result.append(line);
+            }
+        }
+
+        return new JSONObject(result.toString());
+    }
+
+    // SAVE QURAN JSON
+
+    private void saveOfflineJson(
+            File file,
+            JSONObject data
+    ) throws Exception {
+
+        try (
+                FileOutputStream output =
+                        new FileOutputStream(file, false)
+        ) {
+
+            output.write(
+                    data.toString().getBytes("UTF-8")
+            );
+
+            output.flush();
+        }
+    }
+
+    // GET QURAN DATA FROM INTERNET
 
     private JSONObject getJson(String address) throws Exception {
 
@@ -382,12 +574,16 @@ public class CompleteQuranActivity extends AppCompatActivity {
                 (HttpURLConnection) url.openConnection();
 
         connection.setRequestMethod("GET");
-        connection.setConnectTimeout(20000);
-        connection.setReadTimeout(20000);
+        connection.setConnectTimeout(60000);
+        connection.setReadTimeout(60000);
 
         try {
+
             BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(connection.getInputStream())
+                    new InputStreamReader(
+                            connection.getInputStream(),
+                            "UTF-8"
+                    )
             );
 
             StringBuilder result = new StringBuilder();
@@ -412,6 +608,8 @@ public class CompleteQuranActivity extends AppCompatActivity {
             connection.disconnect();
         }
     }
+
+    // AYAH DISPLAY
 
     private void addAyahCard(
             int number,
@@ -469,7 +667,7 @@ public class CompleteQuranActivity extends AppCompatActivity {
         llAyahs.addView(card);
     }
 
-    // AUDIO PLAYBACK
+    // AUDIO PLAYBACK - EXISTING SYSTEM PRESERVED
 
     private File getSurahFile(int number) {
         return new File(audioDirectory, "surah_" + number + ".mp3");
@@ -478,7 +676,9 @@ public class CompleteQuranActivity extends AppCompatActivity {
     private void playAudio() {
 
         if (juzMode) {
-            tvAudioStatus.setText("Please select Surah mode to play audio.");
+            tvAudioStatus.setText(
+                    "Please select Surah mode to play audio."
+            );
             return;
         }
 
@@ -492,6 +692,7 @@ public class CompleteQuranActivity extends AppCompatActivity {
         tvAudioStatus.setText("Loading recitation...");
 
         try {
+
             mediaPlayer = new MediaPlayer();
 
             currentAudioSurah = surahNumber;
@@ -499,9 +700,17 @@ public class CompleteQuranActivity extends AppCompatActivity {
             audioCompleted = false;
 
             if (localFile.exists() && localFile.length() > 0) {
-                mediaPlayer.setDataSource(localFile.getAbsolutePath());
-                tvAudioStatus.setText("Playing downloaded Surah...");
+
+                mediaPlayer.setDataSource(
+                        localFile.getAbsolutePath()
+                );
+
+                tvAudioStatus.setText(
+                        "Playing downloaded Surah..."
+                );
+
             } else {
+
                 String audioUrl = AUDIO_BASE_URL
                         + surahNumber + ".mp3";
 
@@ -509,6 +718,7 @@ public class CompleteQuranActivity extends AppCompatActivity {
             }
 
             mediaPlayer.setOnPreparedListener(mp -> {
+
                 audioPrepared = true;
                 mp.start();
 
@@ -523,11 +733,13 @@ public class CompleteQuranActivity extends AppCompatActivity {
             });
 
             mediaPlayer.setOnCompletionListener(mp -> {
+
                 audioCompleted = true;
                 tvAudioStatus.setText("Recitation completed.");
             });
 
             mediaPlayer.setOnErrorListener((mp, what, extra) -> {
+
                 tvAudioStatus.setText(
                         "Audio error. Check internet or download the Surah."
                 );
@@ -539,6 +751,7 @@ public class CompleteQuranActivity extends AppCompatActivity {
             mediaPlayer.prepareAsync();
 
         } catch (Exception e) {
+
             tvAudioStatus.setText("Unable to load audio.");
             releaseAudioPlayer();
         }
@@ -554,7 +767,10 @@ public class CompleteQuranActivity extends AppCompatActivity {
             tvAudioStatus.setText("Recitation paused.");
 
         } else {
-            tvAudioStatus.setText("No audio is currently playing.");
+
+            tvAudioStatus.setText(
+                    "No audio is currently playing."
+            );
         }
     }
 
@@ -566,6 +782,7 @@ public class CompleteQuranActivity extends AppCompatActivity {
     private void releaseAudioPlayer() {
 
         if (mediaPlayer != null) {
+
             try {
                 mediaPlayer.release();
             } catch (Exception ignored) {
@@ -579,19 +796,25 @@ public class CompleteQuranActivity extends AppCompatActivity {
         currentAudioSurah = 0;
     }
 
-    // OFFLINE DOWNLOAD SYSTEM
+    // OFFLINE AUDIO DOWNLOAD SYSTEM - PRESERVED
 
     private void startDownload(boolean all, int selectedNumber) {
 
         if (downloadThread != null && downloadThread.isAlive()) {
+
             tvDownloadStatus.setText(
                     "A download is already running. Pause it first."
             );
+
             return;
         }
 
         if (!audioDirectory.exists() && !audioDirectory.mkdirs()) {
-            tvDownloadStatus.setText("Could not create audio storage folder.");
+
+            tvDownloadStatus.setText(
+                    "Could not create audio storage folder."
+            );
+
             return;
         }
 
@@ -623,12 +846,15 @@ public class CompleteQuranActivity extends AppCompatActivity {
                         File file = getSurahFile(i);
 
                         if (file.exists() && file.length() > 0) {
+
                             final int completed = i;
 
                             runOnUiThread(() -> {
+
                                 progressAudioDownload.setProgress(
                                         (completed * 100) / 114
                                 );
+
                                 tvDownloadStatus.setText(
                                         "Checking Surah " + completed + " of 114"
                                 );
@@ -643,35 +869,44 @@ public class CompleteQuranActivity extends AppCompatActivity {
                     }
 
                 } else {
+
                     downloadOneSurah(singleDownloadSurah);
                 }
 
                 if (pauseRequested) {
-                    runOnUiThread(() -> {
-                        tvDownloadStatus.setText(
-                                "Download paused. Press Resume to continue."
-                        );
-                    });
+
+                    runOnUiThread(() ->
+                            tvDownloadStatus.setText(
+                                    "Download paused. Press Resume to continue."
+                            )
+                    );
 
                 } else if (!cancelRequested) {
 
                     runOnUiThread(() -> {
+
                         if (downloadAllMode) {
+
                             tvDownloadStatus.setText(
                                     "All 114 Surahs downloaded successfully!"
                             );
+
                             progressAudioDownload.setProgress(100);
+
                         } else {
+
                             tvDownloadStatus.setText(
                                     "Surah " + singleDownloadSurah
                                             + " downloaded successfully!"
                             );
+
                             progressAudioDownload.setProgress(100);
                         }
                     });
                 }
 
             } catch (Exception e) {
+
                 runOnUiThread(() ->
                         tvDownloadStatus.setText(
                                 "Download failed. Please try again."
@@ -683,6 +918,7 @@ public class CompleteQuranActivity extends AppCompatActivity {
                 downloadThread = null;
 
                 runOnUiThread(() -> {
+
                     btnDownloadAll.setEnabled(true);
                     btnDownloadSelected.setEnabled(true);
                 });
@@ -701,17 +937,23 @@ public class CompleteQuranActivity extends AppCompatActivity {
 
         try {
 
-            long existingBytes = file.exists() ? file.length() : 0;
+            long existingBytes = file.exists()
+                    ? file.length()
+                    : 0;
 
-            URL url = new URL(AUDIO_BASE_URL + number + ".mp3");
+            URL url = new URL(
+                    AUDIO_BASE_URL + number + ".mp3"
+            );
 
-            connection = (HttpURLConnection) url.openConnection();
+            connection =
+                    (HttpURLConnection) url.openConnection();
 
             connection.setRequestMethod("GET");
             connection.setConnectTimeout(30000);
             connection.setReadTimeout(30000);
 
             if (existingBytes > 0) {
+
                 connection.setRequestProperty(
                         "Range",
                         "bytes=" + existingBytes + "-"
@@ -723,34 +965,40 @@ public class CompleteQuranActivity extends AppCompatActivity {
             boolean append = responseCode == 206;
 
             if (responseCode != 200 && responseCode != 206) {
-                throw new Exception("Server response: " + responseCode);
+                throw new Exception(
+                        "Server response: " + responseCode
+                );
             }
 
             if (!append) {
                 existingBytes = 0;
             }
 
-            long contentLength = connection.getContentLengthLong();
+            long contentLength =
+                    connection.getContentLengthLong();
+
             long totalBytes = contentLength > 0
                     ? contentLength + existingBytes
                     : -1;
 
             try (
                     InputStream input = connection.getInputStream();
+
                     FileOutputStream output =
                             new FileOutputStream(file, append)
             ) {
 
                 byte[] buffer = new byte[8192];
+
                 int bytesRead;
                 long downloadedBytes = existingBytes;
                 long lastUpdate = 0;
 
-                runOnUiThread(() -> {
-                    tvDownloadStatus.setText(
-                            "Downloading Surah " + number + "..."
-                    );
-                });
+                runOnUiThread(() ->
+                        tvDownloadStatus.setText(
+                                "Downloading Surah " + number + "..."
+                        )
+                );
 
                 while ((bytesRead = input.read(buffer)) != -1) {
 
@@ -769,10 +1017,13 @@ public class CompleteQuranActivity extends AppCompatActivity {
                                 (downloadedBytes * 100) / totalBytes
                         );
 
-                        final int progress = Math.min(percent, 100);
+                        final int progress =
+                                Math.min(percent, 100);
 
                         runOnUiThread(() -> {
+
                             progressAudioDownload.setProgress(progress);
+
                             tvDownloadStatus.setText(
                                     "Downloading Surah " + number
                                             + " • " + progress + "%"
@@ -795,9 +1046,11 @@ public class CompleteQuranActivity extends AppCompatActivity {
             }
 
             runOnUiThread(() -> {
+
                 tvDownloadStatus.setText(
                         "Surah " + number + " downloaded."
                 );
+
                 updateSelectedAudioStatus();
             });
 
@@ -806,17 +1059,19 @@ public class CompleteQuranActivity extends AppCompatActivity {
         } catch (Exception e) {
 
             if (!pauseRequested && !cancelRequested) {
-                runOnUiThread(() -> {
-                    tvDownloadStatus.setText(
-                            "Download failed for Surah " + number
-                                    + ". Check internet and retry."
-                    );
-                });
+
+                runOnUiThread(() ->
+                        tvDownloadStatus.setText(
+                                "Download failed for Surah " + number
+                                        + ". Check internet and retry."
+                        )
+                );
             }
 
             return false;
 
         } finally {
+
             if (connection != null) {
                 connection.disconnect();
             }
@@ -828,10 +1083,13 @@ public class CompleteQuranActivity extends AppCompatActivity {
         File file = getSurahFile(number);
 
         if (file.exists() && file.delete()) {
+
             tvDownloadStatus.setText(
                     "Surah " + number + " audio deleted."
             );
+
         } else {
+
             tvDownloadStatus.setText(
                     "No downloaded audio found for this Surah."
             );
@@ -846,15 +1104,19 @@ public class CompleteQuranActivity extends AppCompatActivity {
             return;
         }
 
-        int number = spinnerQuran.getSelectedItemPosition() + 1;
+        int number =
+                spinnerQuran.getSelectedItemPosition() + 1;
 
         File file = getSurahFile(number);
 
         if (file.exists() && file.length() > 0) {
+
             tvAudioStatus.setText(
                     "Surah " + number + " is available offline."
             );
+
         } else {
+
             tvAudioStatus.setText(
                     "Surah " + number + " is not downloaded yet."
             );

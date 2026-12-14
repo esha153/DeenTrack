@@ -1,6 +1,7 @@
 
 package com.example.deentrack;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -27,9 +28,11 @@ import java.util.Locale;
 public class PrayerTimesActivity extends AppCompatActivity {
 
     private EditText etCity;
+
     private TextView tvPrayerDate, tvNextPrayer, tvCountdown;
     private TextView tvFajr, tvSunrise, tvDhuhr;
     private TextView tvAsr, tvMaghrib, tvIsha, tvPrayerMessage;
+
     private Button btnRefreshPrayer;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -38,10 +41,14 @@ public class PrayerTimesActivity extends AppCompatActivity {
     private final ArrayList<Prayer> prayers = new ArrayList<>();
     private boolean dataLoaded = false;
 
+    private SharedPreferences preferences;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_prayer_times);
+
+        preferences = getSharedPreferences("PrayerTimesOffline", MODE_PRIVATE);
 
         etCity = findViewById(R.id.etCity);
         tvPrayerDate = findViewById(R.id.tvPrayerDate);
@@ -58,6 +65,17 @@ public class PrayerTimesActivity extends AppCompatActivity {
 
         btnRefreshPrayer = findViewById(R.id.btnRefreshPrayer);
 
+        String savedCity = preferences.getString("city", "Islamabad");
+        etCity.setText(savedCity);
+
+        tvPrayerDate.setText(
+                new SimpleDateFormat("EEEE, dd MMMM yyyy", Locale.getDefault())
+                        .format(new Date())
+        );
+
+        // Show saved timings immediately, even without internet.
+        loadOfflinePrayerTimes();
+
         btnRefreshPrayer.setOnClickListener(v -> {
             String city = etCity.getText().toString().trim();
 
@@ -69,12 +87,66 @@ public class PrayerTimesActivity extends AppCompatActivity {
             loadPrayerTimes(city);
         });
 
-        tvPrayerDate.setText(
-                new SimpleDateFormat("EEEE, dd MMMM yyyy", Locale.getDefault())
-                        .format(new Date())
+        // Automatically try to get fresh timings.
+        loadPrayerTimes(savedCity);
+    }
+
+    private void loadOfflinePrayerTimes() {
+
+        String city = preferences.getString("city", null);
+
+        String fajr = preferences.getString("fajr", null);
+        String sunrise = preferences.getString("sunrise", null);
+        String dhuhr = preferences.getString("dhuhr", null);
+        String asr = preferences.getString("asr", null);
+        String maghrib = preferences.getString("maghrib", null);
+        String isha = preferences.getString("isha", null);
+
+        String savedDate = preferences.getString("saved_date", "");
+
+        if (fajr == null || sunrise == null || dhuhr == null
+                || asr == null || maghrib == null || isha == null) {
+
+            tvPrayerMessage.setText(
+                    "No saved timings available. Connect to internet to load prayer times."
+            );
+            return;
+        }
+
+        showPrayerTimes(
+                city == null ? "Islamabad" : city,
+                fajr, sunrise, dhuhr, asr, maghrib, isha
         );
 
-        loadPrayerTimes("Islamabad");
+        tvPrayerMessage.setText(
+                "Offline Mode • Last saved timings: " + savedDate
+        );
+    }
+
+    private void savePrayerTimes(
+            String city,
+            String fajr,
+            String sunrise,
+            String dhuhr,
+            String asr,
+            String maghrib,
+            String isha
+    ) {
+
+        String currentDate = new SimpleDateFormat(
+                "dd-MM-yyyy", Locale.US
+        ).format(new Date());
+
+        preferences.edit()
+                .putString("city", city)
+                .putString("fajr", fajr)
+                .putString("sunrise", sunrise)
+                .putString("dhuhr", dhuhr)
+                .putString("asr", asr)
+                .putString("maghrib", maghrib)
+                .putString("isha", isha)
+                .putString("saved_date", currentDate)
+                .apply();
     }
 
     private void loadPrayerTimes(String city) {
@@ -103,11 +175,13 @@ public class PrayerTimesActivity extends AppCompatActivity {
 
                 URL url = new URL(apiUrl);
                 connection = (HttpURLConnection) url.openConnection();
+
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(15000);
 
                 InputStream inputStream = connection.getInputStream();
+
                 BufferedReader reader = new BufferedReader(
                         new InputStreamReader(inputStream)
                 );
@@ -139,28 +213,52 @@ public class PrayerTimesActivity extends AppCompatActivity {
                 String maghrib = cleanTime(timings.getString("Maghrib"));
                 String isha = cleanTime(timings.getString("Isha"));
 
+                // Save fresh timings for offline use.
+                savePrayerTimes(
+                        city, fajr, sunrise, dhuhr, asr, maghrib, isha
+                );
+
                 runOnUiThread(() -> {
+
+                    etCity.setText(city);
+
                     showPrayerTimes(
-                            city, fajr, sunrise, dhuhr,
-                            asr, maghrib, isha
+                            city, fajr, sunrise, dhuhr, asr, maghrib, isha
                     );
 
                     btnRefreshPrayer.setEnabled(true);
+
                     tvPrayerMessage.setText(
                             "Timings for " + city
                                     + " • Karachi calculation method • Hanafi Asr"
+                                    + " • Saved for offline use"
                     );
                 });
 
             } catch (Exception e) {
+
                 runOnUiThread(() -> {
+
                     btnRefreshPrayer.setEnabled(true);
-                    tvPrayerMessage.setText(
-                            "Unable to load timings. Check internet and city name, then try again."
-                    );
+
+                    // Keep previously displayed timings if available.
+                    if (dataLoaded) {
+                        tvPrayerMessage.setText(
+                                "deen track"
+                        );
+                    } else {
+                        loadOfflinePrayerTimes();
+
+                        if (!dataLoaded) {
+                            tvPrayerMessage.setText(
+                                    "Unable to load timings. Connect to internet at least once to save timings."
+                            );
+                        }
+                    }
                 });
 
             } finally {
+
                 if (connection != null) {
                     connection.disconnect();
                 }
@@ -225,6 +323,7 @@ public class PrayerTimesActivity extends AppCompatActivity {
         String[] parts = time.split(":");
 
         Calendar calendar = Calendar.getInstance();
+
         calendar.set(Calendar.HOUR_OF_DAY, Integer.parseInt(parts[0]));
         calendar.set(Calendar.MINUTE, Integer.parseInt(parts[1]));
         calendar.set(Calendar.SECOND, 0);
@@ -248,6 +347,7 @@ public class PrayerTimesActivity extends AppCompatActivity {
                 }
 
                 long now = System.currentTimeMillis();
+
                 Prayer nextPrayer = null;
                 Calendar nextTime = null;
 
