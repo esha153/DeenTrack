@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.widget.CheckBox;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -21,12 +22,8 @@ public class SalahActivity extends AppCompatActivity {
     TextView tvSalahProgress, tvSalahDate;
     ProgressBar salahProgressBar;
 
-    android.content.SharedPreferences preferences;
-
+    SharedPreferences preferences;
     CheckBox[] prayerBoxes;
-    String[] prayerNames = {
-            "Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"
-    };
 
     String today;
 
@@ -69,6 +66,7 @@ public class SalahActivity extends AppCompatActivity {
 
             prayerBoxes[i].setOnCheckedChangeListener(
                     (buttonView, isChecked) -> {
+
                         preferences.edit()
                                 .putBoolean("prayer_" + index, isChecked)
                                 .apply();
@@ -87,11 +85,11 @@ public class SalahActivity extends AppCompatActivity {
         String savedDate = preferences.getString("date", "");
 
         if (!savedDate.isEmpty() && !savedDate.equals(today)) {
-            // Save previous day's record before resetting.
             saveHistoryForDate(savedDate);
         }
 
         if (!savedDate.equals(today)) {
+
             preferences.edit()
                     .putString("date", today)
                     .putBoolean("prayer_0", false)
@@ -104,10 +102,13 @@ public class SalahActivity extends AppCompatActivity {
     }
 
     private void loadToday() {
+
         for (int i = 0; i < prayerBoxes.length; i++) {
+
             boolean completed = preferences.getBoolean(
                     "prayer_" + i, false
             );
+
             prayerBoxes[i].setChecked(completed);
         }
     }
@@ -119,16 +120,16 @@ public class SalahActivity extends AppCompatActivity {
     private void saveHistoryForDate(String date) {
 
         try {
+
             JSONArray history = new JSONArray();
 
-            String oldHistory = preferences.getString(
-                    "salah_history", "[]"
+            JSONArray existing = new JSONArray(
+                    preferences.getString("salah_history", "[]")
             );
 
-            JSONArray existing = new JSONArray(oldHistory);
-
-            // Keep existing records except the date being updated.
+            // Preserve other dates.
             for (int i = 0; i < existing.length(); i++) {
+
                 JSONObject item = existing.getJSONObject(i);
 
                 if (!item.getString("date").equals(date)) {
@@ -143,17 +144,9 @@ public class SalahActivity extends AppCompatActivity {
 
             for (int i = 0; i < 5; i++) {
 
-                boolean status;
-
-                if (date.equals(today)) {
-                    status = preferences.getBoolean(
-                            "prayer_" + i, false
-                    );
-                } else {
-                    status = preferences.getBoolean(
-                            "prayer_" + i, false
-                    );
-                }
+                boolean status = preferences.getBoolean(
+                        "prayer_" + i, false
+                );
 
                 record.put("prayer_" + i, status);
 
