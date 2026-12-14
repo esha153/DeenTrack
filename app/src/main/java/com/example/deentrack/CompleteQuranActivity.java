@@ -1,3 +1,4 @@
+
 package com.example.deentrack;
 
 import android.graphics.Color;
@@ -5,6 +6,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
 import android.os.Bundle;
+import android.os.Environment;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -20,6 +22,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -29,10 +34,14 @@ public class CompleteQuranActivity extends AppCompatActivity {
 
     private Button btnJuz, btnSurah, btnOpenQuran;
     private Button btnPlayAudio, btnPauseAudio, btnStopAudio;
+    private Button btnDownloadSelected, btnDownloadAll;
+    private Button btnPauseDownload, btnResumeDownload, btnDeleteAudio;
 
     private Spinner spinnerQuran;
-    private TextView tvQuranStatus, tvAudioStatus;
-    private ProgressBar progressQuran;
+
+    private TextView tvQuranStatus, tvAudioStatus, tvDownloadStatus;
+    private ProgressBar progressQuran, progressAudioDownload;
+
     private LinearLayout llAyahs;
 
     private boolean juzMode = true;
@@ -44,6 +53,19 @@ public class CompleteQuranActivity extends AppCompatActivity {
     private boolean audioCompleted = false;
     private int currentAudioSurah = 0;
 
+    private volatile boolean pauseRequested = false;
+    private volatile boolean cancelRequested = false;
+
+    private Thread downloadThread;
+
+    private boolean downloadAllMode = false;
+    private int singleDownloadSurah = 0;
+
+    private File audioDirectory;
+
+    private static final String AUDIO_BASE_URL =
+            "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -54,16 +76,37 @@ public class CompleteQuranActivity extends AppCompatActivity {
         btnOpenQuran = findViewById(R.id.btnOpenQuran);
 
         spinnerQuran = findViewById(R.id.spinnerQuran);
+
         tvQuranStatus = findViewById(R.id.tvQuranStatus);
+        tvAudioStatus = findViewById(R.id.tvAudioStatus);
+        tvDownloadStatus = findViewById(R.id.tvDownloadStatus);
+
         progressQuran = findViewById(R.id.progressQuran);
+        progressAudioDownload = findViewById(R.id.progressAudioDownload);
+
         llAyahs = findViewById(R.id.llAyahs);
 
         btnPlayAudio = findViewById(R.id.btnPlayAudio);
         btnPauseAudio = findViewById(R.id.btnPauseAudio);
         btnStopAudio = findViewById(R.id.btnStopAudio);
-        tvAudioStatus = findViewById(R.id.tvAudioStatus);
+
+        btnDownloadSelected = findViewById(R.id.btnDownloadSelected);
+        btnDownloadAll = findViewById(R.id.btnDownloadAll);
+        btnPauseDownload = findViewById(R.id.btnPauseDownload);
+        btnResumeDownload = findViewById(R.id.btnResumeDownload);
+        btnDeleteAudio = findViewById(R.id.btnDeleteAudio);
+
+        audioDirectory = new File(
+                getExternalFilesDir(Environment.DIRECTORY_MUSIC),
+                "DeenTrackQuran"
+        );
+
+        if (!audioDirectory.exists()) {
+            audioDirectory.mkdirs();
+        }
 
         setJuzList();
+        updateTabs();
 
         btnJuz.setOnClickListener(v -> {
             stopAudio();
@@ -85,10 +128,48 @@ public class CompleteQuranActivity extends AppCompatActivity {
         });
 
         btnPlayAudio.setOnClickListener(v -> playAudio());
-
         btnPauseAudio.setOnClickListener(v -> pauseAudio());
-
         btnStopAudio.setOnClickListener(v -> stopAudio());
+
+        btnDownloadSelected.setOnClickListener(v -> {
+            if (juzMode) {
+                tvDownloadStatus.setText("Please select Surah mode first.");
+                return;
+            }
+
+            int number = spinnerQuran.getSelectedItemPosition() + 1;
+            startDownload(false, number);
+        });
+
+        btnDownloadAll.setOnClickListener(v -> {
+            startDownload(true, 0);
+        });
+
+        btnPauseDownload.setOnClickListener(v -> {
+            pauseRequested = true;
+            tvDownloadStatus.setText("Pausing download...");
+        });
+
+        btnResumeDownload.setOnClickListener(v -> {
+            if (downloadThread != null && downloadThread.isAlive()) {
+                tvDownloadStatus.setText("Download is still stopping. Please wait.");
+                return;
+            }
+
+            startDownload(downloadAllMode, singleDownloadSurah);
+        });
+
+        btnDeleteAudio.setOnClickListener(v -> {
+            if (juzMode) {
+                tvDownloadStatus.setText("Please select Surah mode first.");
+                return;
+            }
+
+            int number = spinnerQuran.getSelectedItemPosition() + 1;
+            deleteSurahAudio(number);
+        });
+
+        updateSelectedAudioStatus();
     }
 
     private void setJuzList() {
@@ -123,6 +204,28 @@ public class CompleteQuranActivity extends AppCompatActivity {
         );
 
         spinnerQuran.setAdapter(adapter);
+
+        spinnerQuran.setOnItemSelectedListener(
+                new android.widget.AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(
+                            android.widget.AdapterView<?> parent,
+                            View view,
+                            int position,
+                            long id
+                    ) {
+                        if (!juzMode) {
+                            updateSelectedAudioStatus();
+                        }
+                    }
+
+                    @Override
+                    public void onNothingSelected(
+                            android.widget.AdapterView<?> parent
+                    ) {
+                    }
+                }
+        );
     }
 
     private void updateTabs() {
@@ -166,6 +269,8 @@ public class CompleteQuranActivity extends AppCompatActivity {
         tvQuranStatus.setText(
                 "Select a " + (juzMode ? "Para" : "Surah")
         );
+
+        updateSelectedAudioStatus();
     }
 
     private void loadQuran(int number) {
@@ -364,65 +469,56 @@ public class CompleteQuranActivity extends AppCompatActivity {
         llAyahs.addView(card);
     }
 
-    // QURAN AUDIO PLAYER
+    // AUDIO PLAYBACK
+
+    private File getSurahFile(int number) {
+        return new File(audioDirectory, "surah_" + number + ".mp3");
+    }
 
     private void playAudio() {
 
         if (juzMode) {
-            tvAudioStatus.setText(
-                    "Please select 114 Surahs to play audio."
-            );
+            tvAudioStatus.setText("Please select Surah mode to play audio.");
             return;
         }
 
         int surahNumber =
                 spinnerQuran.getSelectedItemPosition() + 1;
 
-        if (mediaPlayer != null
-                && currentAudioSurah == surahNumber
-                && audioPrepared) {
-
-            try {
-                if (audioCompleted) {
-                    mediaPlayer.seekTo(0);
-                    audioCompleted = false;
-                }
-
-                if (!mediaPlayer.isPlaying()) {
-                    mediaPlayer.start();
-                    tvAudioStatus.setText("Playing Surah " + surahNumber);
-                }
-
-            } catch (Exception e) {
-                tvAudioStatus.setText("Unable to play audio.");
-            }
-
-            return;
-        }
+        File localFile = getSurahFile(surahNumber);
 
         releaseAudioPlayer();
 
         tvAudioStatus.setText("Loading recitation...");
 
-        String audioUrl =
-                "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/"
-                        + surahNumber + ".mp3";
-
         try {
             mediaPlayer = new MediaPlayer();
+
             currentAudioSurah = surahNumber;
             audioPrepared = false;
             audioCompleted = false;
 
-            mediaPlayer.setDataSource(audioUrl);
+            if (localFile.exists() && localFile.length() > 0) {
+                mediaPlayer.setDataSource(localFile.getAbsolutePath());
+                tvAudioStatus.setText("Playing downloaded Surah...");
+            } else {
+                String audioUrl = AUDIO_BASE_URL
+                        + surahNumber + ".mp3";
+
+                mediaPlayer.setDataSource(audioUrl);
+            }
 
             mediaPlayer.setOnPreparedListener(mp -> {
                 audioPrepared = true;
                 mp.start();
 
+                String source = localFile.exists()
+                        ? "Offline"
+                        : "Online";
+
                 tvAudioStatus.setText(
                         "Playing Surah " + surahNumber
-                                + " • Mishary Alafasy"
+                                + " • Mishary Alafasy • " + source
                 );
             });
 
@@ -433,7 +529,7 @@ public class CompleteQuranActivity extends AppCompatActivity {
 
             mediaPlayer.setOnErrorListener((mp, what, extra) -> {
                 tvAudioStatus.setText(
-                        "Audio error. Please check internet and try again."
+                        "Audio error. Check internet or download the Surah."
                 );
 
                 releaseAudioPlayer();
@@ -456,13 +552,13 @@ public class CompleteQuranActivity extends AppCompatActivity {
 
             mediaPlayer.pause();
             tvAudioStatus.setText("Recitation paused.");
+
         } else {
             tvAudioStatus.setText("No audio is currently playing.");
         }
     }
 
     private void stopAudio() {
-
         releaseAudioPlayer();
         tvAudioStatus.setText("Audio stopped.");
     }
@@ -483,9 +579,296 @@ public class CompleteQuranActivity extends AppCompatActivity {
         currentAudioSurah = 0;
     }
 
+    // OFFLINE DOWNLOAD SYSTEM
+
+    private void startDownload(boolean all, int selectedNumber) {
+
+        if (downloadThread != null && downloadThread.isAlive()) {
+            tvDownloadStatus.setText(
+                    "A download is already running. Pause it first."
+            );
+            return;
+        }
+
+        if (!audioDirectory.exists() && !audioDirectory.mkdirs()) {
+            tvDownloadStatus.setText("Could not create audio storage folder.");
+            return;
+        }
+
+        downloadAllMode = all;
+        singleDownloadSurah = selectedNumber;
+
+        pauseRequested = false;
+        cancelRequested = false;
+
+        btnDownloadAll.setEnabled(false);
+        btnDownloadSelected.setEnabled(false);
+
+        progressAudioDownload.setVisibility(View.VISIBLE);
+
+        tvDownloadStatus.setText("Starting download...");
+
+        downloadThread = new Thread(() -> {
+
+            try {
+
+                if (downloadAllMode) {
+
+                    for (int i = 1; i <= 114; i++) {
+
+                        if (pauseRequested || cancelRequested) {
+                            break;
+                        }
+
+                        File file = getSurahFile(i);
+
+                        if (file.exists() && file.length() > 0) {
+                            final int completed = i;
+
+                            runOnUiThread(() -> {
+                                progressAudioDownload.setProgress(
+                                        (completed * 100) / 114
+                                );
+                                tvDownloadStatus.setText(
+                                        "Checking Surah " + completed + " of 114"
+                                );
+                            });
+
+                            continue;
+                        }
+
+                        if (!downloadOneSurah(i)) {
+                            break;
+                        }
+                    }
+
+                } else {
+                    downloadOneSurah(singleDownloadSurah);
+                }
+
+                if (pauseRequested) {
+                    runOnUiThread(() -> {
+                        tvDownloadStatus.setText(
+                                "Download paused. Press Resume to continue."
+                        );
+                    });
+
+                } else if (!cancelRequested) {
+
+                    runOnUiThread(() -> {
+                        if (downloadAllMode) {
+                            tvDownloadStatus.setText(
+                                    "All 114 Surahs downloaded successfully!"
+                            );
+                            progressAudioDownload.setProgress(100);
+                        } else {
+                            tvDownloadStatus.setText(
+                                    "Surah " + singleDownloadSurah
+                                            + " downloaded successfully!"
+                            );
+                            progressAudioDownload.setProgress(100);
+                        }
+                    });
+                }
+
+            } catch (Exception e) {
+                runOnUiThread(() ->
+                        tvDownloadStatus.setText(
+                                "Download failed. Please try again."
+                        )
+                );
+
+            } finally {
+
+                downloadThread = null;
+
+                runOnUiThread(() -> {
+                    btnDownloadAll.setEnabled(true);
+                    btnDownloadSelected.setEnabled(true);
+                });
+            }
+
+        });
+
+        downloadThread.start();
+    }
+
+    private boolean downloadOneSurah(int number) {
+
+        HttpURLConnection connection = null;
+
+        File file = getSurahFile(number);
+
+        try {
+
+            long existingBytes = file.exists() ? file.length() : 0;
+
+            URL url = new URL(AUDIO_BASE_URL + number + ".mp3");
+
+            connection = (HttpURLConnection) url.openConnection();
+
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(30000);
+            connection.setReadTimeout(30000);
+
+            if (existingBytes > 0) {
+                connection.setRequestProperty(
+                        "Range",
+                        "bytes=" + existingBytes + "-"
+                );
+            }
+
+            int responseCode = connection.getResponseCode();
+
+            boolean append = responseCode == 206;
+
+            if (responseCode != 200 && responseCode != 206) {
+                throw new Exception("Server response: " + responseCode);
+            }
+
+            if (!append) {
+                existingBytes = 0;
+            }
+
+            long contentLength = connection.getContentLengthLong();
+            long totalBytes = contentLength > 0
+                    ? contentLength + existingBytes
+                    : -1;
+
+            try (
+                    InputStream input = connection.getInputStream();
+                    FileOutputStream output =
+                            new FileOutputStream(file, append)
+            ) {
+
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                long downloadedBytes = existingBytes;
+                long lastUpdate = 0;
+
+                runOnUiThread(() -> {
+                    tvDownloadStatus.setText(
+                            "Downloading Surah " + number + "..."
+                    );
+                });
+
+                while ((bytesRead = input.read(buffer)) != -1) {
+
+                    if (pauseRequested || cancelRequested) {
+                        return false;
+                    }
+
+                    output.write(buffer, 0, bytesRead);
+                    downloadedBytes += bytesRead;
+
+                    long now = System.currentTimeMillis();
+
+                    if (totalBytes > 0 && now - lastUpdate > 250) {
+
+                        int percent = (int) (
+                                (downloadedBytes * 100) / totalBytes
+                        );
+
+                        final int progress = Math.min(percent, 100);
+
+                        runOnUiThread(() -> {
+                            progressAudioDownload.setProgress(progress);
+                            tvDownloadStatus.setText(
+                                    "Downloading Surah " + number
+                                            + " • " + progress + "%"
+                            );
+                        });
+
+                        lastUpdate = now;
+                    }
+                }
+
+                output.flush();
+            }
+
+            if (totalBytes > 0 && file.length() != totalBytes) {
+                throw new Exception("Incomplete audio file");
+            }
+
+            if (file.length() == 0) {
+                throw new Exception("Empty audio file");
+            }
+
+            runOnUiThread(() -> {
+                tvDownloadStatus.setText(
+                        "Surah " + number + " downloaded."
+                );
+                updateSelectedAudioStatus();
+            });
+
+            return true;
+
+        } catch (Exception e) {
+
+            if (!pauseRequested && !cancelRequested) {
+                runOnUiThread(() -> {
+                    tvDownloadStatus.setText(
+                            "Download failed for Surah " + number
+                                    + ". Check internet and retry."
+                    );
+                });
+            }
+
+            return false;
+
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
+    private void deleteSurahAudio(int number) {
+
+        File file = getSurahFile(number);
+
+        if (file.exists() && file.delete()) {
+            tvDownloadStatus.setText(
+                    "Surah " + number + " audio deleted."
+            );
+        } else {
+            tvDownloadStatus.setText(
+                    "No downloaded audio found for this Surah."
+            );
+        }
+
+        updateSelectedAudioStatus();
+    }
+
+    private void updateSelectedAudioStatus() {
+
+        if (juzMode || tvDownloadStatus == null) {
+            return;
+        }
+
+        int number = spinnerQuran.getSelectedItemPosition() + 1;
+
+        File file = getSurahFile(number);
+
+        if (file.exists() && file.length() > 0) {
+            tvAudioStatus.setText(
+                    "Surah " + number + " is available offline."
+            );
+        } else {
+            tvAudioStatus.setText(
+                    "Surah " + number + " is not downloaded yet."
+            );
+        }
+    }
+
     @Override
     protected void onDestroy() {
+
+        cancelRequested = true;
+        pauseRequested = true;
+
         releaseAudioPlayer();
+
         super.onDestroy();
     }
 }

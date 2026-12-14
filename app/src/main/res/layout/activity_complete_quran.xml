@@ -5,6 +5,7 @@
     android:orientation="vertical"
     android:background="#F8F6F0"
     android:padding="18dp">
+
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -13,6 +14,7 @@
         android:textStyle="bold"
         android:textSize="13sp"
         android:gravity="center" />
+
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -22,6 +24,7 @@
         android:textStyle="bold"
         android:gravity="center"
         android:layout_marginTop="7dp" />
+
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -30,6 +33,7 @@
         android:textSize="13sp"
         android:gravity="center"
         android:layout_marginTop="5dp" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
@@ -152,7 +156,7 @@
             <Button
                 android:id="@+id/btnPlayAudio"
                 android:layout_width="0dp"
-                android:layout_height="45dp"
+                android:layout_height="43dp"
                 android:layout_weight="1"
                 android:text="Play"
                 android:textAllCaps="false"
@@ -162,7 +166,7 @@
             <Button
                 android:id="@+id/btnPauseAudio"
                 android:layout_width="0dp"
-                android:layout_height="45dp"
+                android:layout_height="43dp"
                 android:layout_weight="1"
                 android:text="Pause"
                 android:textAllCaps="false"
@@ -173,7 +177,7 @@
             <Button
                 android:id="@+id/btnStopAudio"
                 android:layout_width="0dp"
-                android:layout_height="45dp"
+                android:layout_height="43dp"
                 android:layout_weight="1"
                 android:text="Stop"
                 android:textAllCaps="false"
@@ -182,6 +186,97 @@
                 android:layout_marginStart="6dp" />
 
         </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="OFFLINE AUDIO DOWNLOADS"
+            android:textColor="#14243A"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            android:layout_marginTop="14dp" />
+
+        <Button
+            android:id="@+id/btnDownloadSelected"
+            android:layout_width="match_parent"
+            android:layout_height="45dp"
+            android:text="Download Selected Surah"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#14243A"
+            android:layout_marginTop="7dp" />
+
+        <Button
+            android:id="@+id/btnDownloadAll"
+            android:layout_width="match_parent"
+            android:layout_height="45dp"
+            android:text="Download All 114 Surahs"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#B18A3B"
+            android:layout_marginTop="6dp" />
+
+        <ProgressBar
+            android:id="@+id/progressAudioDownload"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="9dp"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="#14243A"
+            android:progressBackgroundTint="#D6C49D"
+            android:layout_marginTop="10dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvDownloadStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Your downloaded Surahs will be available offline."
+            android:textColor="#65583F"
+            android:textSize="12sp"
+            android:gravity="center"
+            android:padding="7dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnPauseDownload"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:text="Pause"
+                android:textAllCaps="false"
+                android:textColor="#14243A"
+                android:backgroundTint="#D6C49D" />
+
+            <Button
+                android:id="@+id/btnResumeDownload"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:text="Resume"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#14243A"
+                android:layout_marginStart="6dp" />
+
+            <Button
+                android:id="@+id/btnDeleteAudio"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:text="Delete"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#8B3545"
+                android:layout_marginStart="6dp" />
+
+        </LinearLayout>
+
     </LinearLayout>
 
     <TextView
