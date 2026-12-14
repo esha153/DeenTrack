@@ -5,9 +5,12 @@ import android.os.Bundle;
 import android.widget.CheckBox;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FieldValue;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -15,17 +18,23 @@ import org.json.JSONObject;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.HashMap;
+import java.util.Map;
 
 public class SalahActivity extends AppCompatActivity {
 
-    CheckBox cbFajr, cbDhuhr, cbAsr, cbMaghrib, cbIsha;
-    TextView tvSalahProgress, tvSalahDate;
-    ProgressBar salahProgressBar;
+    private CheckBox cbFajr, cbDhuhr, cbAsr, cbMaghrib, cbIsha;
+    private TextView tvSalahProgress, tvSalahDate;
+    private ProgressBar salahProgressBar;
 
-    SharedPreferences preferences;
-    CheckBox[] prayerBoxes;
+    private android.content.SharedPreferences preferences;
+    private CheckBox[] prayerBoxes;
 
-    String today;
+    private String today;
+    private boolean isLoadingCloud = false;
+
+    private FirebaseAuth mAuth;
+    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,29 +52,41 @@ public class SalahActivity extends AppCompatActivity {
         salahProgressBar = findViewById(R.id.salahProgressBar);
 
         preferences = getSharedPreferences(
-                "DeenTrackSalah", MODE_PRIVATE
+                "DeenTrackSalah",
+                MODE_PRIVATE
         );
+
+        mAuth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
 
         prayerBoxes = new CheckBox[]{
                 cbFajr, cbDhuhr, cbAsr, cbMaghrib, cbIsha
         };
 
         today = new SimpleDateFormat(
-                "yyyy-MM-dd", Locale.getDefault()
+                "yyyy-MM-dd",
+                Locale.getDefault()
         ).format(new Date());
 
         tvSalahDate.setText(new SimpleDateFormat(
-                "EEEE, dd MMMM yyyy", Locale.getDefault()
+                "EEEE, dd MMMM yyyy",
+                Locale.getDefault()
         ).format(new Date()));
 
         prepareToday();
         loadToday();
+        updateProgress();
 
         for (int i = 0; i < prayerBoxes.length; i++) {
+
             final int index = i;
 
             prayerBoxes[i].setOnCheckedChangeListener(
                     (buttonView, isChecked) -> {
+
+                        if (isLoadingCloud) {
+                            return;
+                        }
 
                         preferences.edit()
                                 .putBoolean("prayer_" + index, isChecked)
@@ -73,11 +94,12 @@ public class SalahActivity extends AppCompatActivity {
 
                         saveTodayHistory();
                         updateProgress();
+                        saveToFirebase();
                     }
             );
         }
 
-        updateProgress();
+        loadFromFirebase();
     }
 
     private void prepareToday() {
@@ -106,7 +128,8 @@ public class SalahActivity extends AppCompatActivity {
         for (int i = 0; i < prayerBoxes.length; i++) {
 
             boolean completed = preferences.getBoolean(
-                    "prayer_" + i, false
+                    "prayer_" + i,
+                    false
             );
 
             prayerBoxes[i].setChecked(completed);
@@ -127,7 +150,6 @@ public class SalahActivity extends AppCompatActivity {
                     preferences.getString("salah_history", "[]")
             );
 
-            // Preserve other dates.
             for (int i = 0; i < existing.length(); i++) {
 
                 JSONObject item = existing.getJSONObject(i);
@@ -145,7 +167,8 @@ public class SalahActivity extends AppCompatActivity {
             for (int i = 0; i < 5; i++) {
 
                 boolean status = preferences.getBoolean(
-                        "prayer_" + i, false
+                        "prayer_" + i,
+                        false
                 );
 
                 record.put("prayer_" + i, status);
@@ -167,11 +190,100 @@ public class SalahActivity extends AppCompatActivity {
         }
     }
 
+    private void saveToFirebase() {
+
+        if (mAuth.getCurrentUser() == null) {
+            return;
+        }
+
+        String uid = mAuth.getCurrentUser().getUid();
+
+        Map<String, Object> record = new HashMap<>();
+
+        record.put("date", today);
+
+        int completed = 0;
+
+        for (int i = 0; i < 5; i++) {
+
+            boolean status = prayerBoxes[i].isChecked();
+
+            record.put("prayer_" + i, status);
+
+            if (status) {
+                completed++;
+            }
+        }
+
+        record.put("completed", completed);
+        record.put("updatedAt", FieldValue.serverTimestamp());
+
+        db.collection("users")
+                .document(uid)
+                .collection("salah_records")
+                .document(today)
+                .set(record)
+                .addOnFailureListener(e ->
+                        android.util.Log.e(
+                                "SalahFirebase",
+                                "Save failed: " + e.getMessage()
+                        )
+                );
+    }
+
+    private void loadFromFirebase() {
+
+        if (mAuth.getCurrentUser() == null) {
+            return;
+        }
+
+        String uid = mAuth.getCurrentUser().getUid();
+
+        db.collection("users")
+                .document(uid)
+                .collection("salah_records")
+                .document(today)
+                .get()
+                .addOnSuccessListener(document -> {
+
+                    if (!document.exists()) {
+                        return;
+                    }
+
+                    isLoadingCloud = true;
+
+                    for (int i = 0; i < 5; i++) {
+
+                        boolean completed = Boolean.TRUE.equals(
+                                document.getBoolean("prayer_" + i)
+                        );
+
+                        preferences.edit()
+                                .putBoolean("prayer_" + i, completed)
+                                .apply();
+
+                        prayerBoxes[i].setChecked(completed);
+                    }
+
+                    isLoadingCloud = false;
+
+                    saveTodayHistory();
+                    updateProgress();
+                })
+                .addOnFailureListener(e ->
+                        android.util.Log.e(
+                                "SalahFirebase",
+                                "Load failed: " + e.getMessage()
+                        )
+                );
+    }
+
     private void updateProgress() {
 
         int completed = 0;
 
         for (CheckBox box : prayerBoxes) {
+
             if (box.isChecked()) {
                 completed++;
             }
