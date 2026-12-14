@@ -18,54 +18,84 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Deentrack">
+
+        <!-- SPLASH SCREEN: LAUNCHER -->
         <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:name=".SplashActivity"
+            android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".LoginActivity"
             android:exported="false" />
+
         <activity
             android:name=".SignupActivity"
             android:exported="false" />
+
         <activity
             android:name=".HomeActivity"
             android:exported="false" />
+
         <activity
             android:name=".SalahActivity"
             android:exported="false" />
+
         <activity
             android:name=".QuranActivity"
             android:exported="false" />
+
         <activity
             android:name=".AzkarActivity"
             android:exported="false" />
+
         <activity
             android:name=".ProgressActivity"
             android:exported="false" />
+
         <activity
             android:name=".GoodDeedsActivity"
             android:exported="false" />
+
         <activity
             android:name=".QuizActivity"
             android:exported="false" />
+
         <activity
             android:name=".ChallengeActivity"
             android:exported="false" />
+
         <activity
             android:name=".ReminderActivity"
             android:exported="false" />
+
         <activity
             android:name=".PrayerTimesActivity"
             android:exported="false" />
+
         <activity
             android:name=".CompleteQuranActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".QiblaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".IslamicCalendarActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
@@ -73,27 +103,18 @@
             android:name=".ReminderReceiver"
             android:enabled="true"
             android:exported="false" />
+
         <receiver
             android:name=".BootReceiver"
             android:enabled="true"
             android:exported="false">
+
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
+
         </receiver>
 
-        <activity
-            android:name=".QiblaActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".IslamicCalendarActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".SplashActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
